@@ -1,3 +1,4 @@
+![AI Agent](https://github.com/vishwanathray93/ai-support-agent-langchain/blob/main/AI-Support.png)
 # Multi-Store AI Support Agent
 **Groq + LangChain + FastAPI + BigCommerce — 100% Free Stack**
 
