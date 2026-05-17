@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  # ─── PostgreSQL Database ───────────────────────────────────────────────────
+  postgres:
+    image: postgres:16
+    container_name: ai_support_postgres
+    environment:
+      POSTGRES_DB: ai_support
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: pass123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ─── FastAPI App ───────────────────────────────────────────────────────────
+  app:
+    build: .
+    container_name: ai_support_app
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:pass123@postgres:5432/ai_support
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      BC_STORE_HASH: ${BC_STORE_HASH}
+      BC_CLIENT_ID: ${BC_CLIENT_ID}
+      BC_ACCESS_TOKEN: ${BC_ACCESS_TOKEN}
+    volumes:
+      - .:/app
+    command: uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  pgdata:
